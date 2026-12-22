@@ -115,7 +115,7 @@ export interface MemeReactDoc {
   createdAt?: Timestamp | Date;
 }
 
-export type AppView = 'home' | 'room' | 'meme' | 'profile';
+export type AppView = 'home' | 'room' | 'meme' | 'profile' | 'guide';
 
 export interface ToastNotice {
   id: string;

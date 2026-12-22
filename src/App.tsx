@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore';
 import { Volume2, VolumeX } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { GuideBookView } from './components/GuideBookView';
 import { LandingView } from './components/LandingView';
 import { MemeStudioView } from './components/MemeStudioView';
 import { ProfileView } from './components/ProfileView';
@@ -941,6 +942,13 @@ function QuestBackApp() {
             onSaveProfile={handleSaveProfile}
             onOpenRoom={handleJoinRoom}
             busy={busy}
+          />
+        )}
+
+        {view === 'guide' && (
+          <GuideBookView
+            onStartPlaying={() => setView('home')}
+            onOpenMemeStudio={() => setView('meme')}
           />
         )}
       </main>

@@ -14,6 +14,7 @@ export function TopBar({ view, onNavigate, isSignedIn, onAuthAction, hasActiveRo
     { key: 'room', label: hasActiveRoom ? 'Papan Retro' : 'Ruang Retro' },
     { key: 'meme', label: 'Meme Studio' },
     { key: 'profile', label: 'Profil Guild' },
+    { key: 'guide', label: 'Panduan' },
   ];
 
   return (
