@@ -1,0 +1,496 @@
+{
+  "entities": {
+    "Player": {
+      "title": "Player",
+      "description": "Profil karakter RPG pemain untuk sistem level, XP, dan badge pencapaian.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "avatarKey": {
+          "type": "string",
+          "enum": ["cat_mage", "frog_knight", "shiba_bard", "bunny_rogue"]
+        },
+        "rpgClass": {
+          "type": "string",
+          "enum": ["Strategist", "Bug Hunter", "Vibe Keeper", "Bridge Builder"]
+        },
+        "teamType": {
+          "type": "string",
+          "enum": ["internal", "external"]
+        },
+        "teamName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total XP pemain (0 - 100000)"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Level pemain (1 - 100)"
+        },
+        "cardsPosted": {
+          "type": "integer"
+        },
+        "votesGiven": {
+          "type": "integer"
+        },
+        "resolvedCount": {
+          "type": "integer"
+        },
+        "memesShared": {
+          "type": "integer"
+        },
+        "roomsCreated": {
+          "type": "integer"
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "Maksimal 10 kode badge pencapaian"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarKey",
+        "rpgClass",
+        "teamType",
+        "teamName",
+        "xp",
+        "level",
+        "cardsPosted",
+        "votesGiven",
+        "resolvedCount",
+        "memesShared",
+        "roomsCreated",
+        "unlockedBadges",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JoinedRoom": {
+      "title": "JoinedRoom",
+      "description": "Riwayat ruang retrospective yang pernah dibuat atau diikuti pemain.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "duo", "internal", "external", "mixed"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["host", "member"]
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "title", "mode", "role", "joinedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Ruang guild retrospective tim online.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "duo", "internal", "external", "mixed"]
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["ICE_BREAKING", "VENT_ANON", "VOTE_DISCUSS", "ACTION_PLAN", "SUMMARY"]
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "cardCount": {
+          "type": "integer"
+        },
+        "memeCount": {
+          "type": "integer"
+        },
+        "memberCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "mode",
+        "phase",
+        "hostUid",
+        "hostName",
+        "cardCount",
+        "memeCount",
+        "memberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomMember": {
+      "title": "RoomMember",
+      "description": "Anggota aktif dalam ruang retrospective (tanpa PII/email).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "avatarKey": {
+          "type": "string",
+          "enum": ["cat_mage", "frog_knight", "shiba_bard", "bunny_rogue"]
+        },
+        "rpgClass": {
+          "type": "string",
+          "enum": ["Strategist", "Bug Hunter", "Vibe Keeper", "Bridge Builder"]
+        },
+        "teamType": {
+          "type": "string",
+          "enum": ["internal", "external"]
+        },
+        "teamName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "level": {
+          "type": "integer"
+        },
+        "mood": {
+          "type": "integer"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarKey",
+        "rpgClass",
+        "teamType",
+        "teamName",
+        "level",
+        "mood",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "FeedbackCard": {
+      "title": "FeedbackCard",
+      "description": "Kartu feedback retrospective anonim atau bernama.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isAnonymous": {
+          "type": "boolean"
+        },
+        "displayAlias": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "aliasAvatarKey": {
+          "type": "string",
+          "enum": ["cat_mage", "frog_knight", "shiba_bard", "bunny_rogue"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["keluh_kesah", "luar_biasa", "ide_baru", "lintas_tim"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["internal_to_internal", "internal_to_external", "external_to_internal"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "discussing", "resolved"]
+        },
+        "actionPlan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "actionOwner": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "upvoteCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "roomId",
+        "authorUid",
+        "isAnonymous",
+        "displayAlias",
+        "aliasAvatarKey",
+        "category",
+        "direction",
+        "message",
+        "status",
+        "actionPlan",
+        "actionOwner",
+        "upvoteCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CardVote": {
+      "title": "CardVote",
+      "description": "Upvote unik pemain untuk kartu feedback.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "cardId", "createdAt"]
+    },
+    "MemePost": {
+      "title": "MemePost",
+      "description": "Meme ice breaking berbasis template + teks (tanpa base64 blob).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorAlias": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "templateId": {
+          "type": "string",
+          "enum": ["burning_duck", "meeting_scroll", "friday_deploy", "client_approve", "demo_bug", "scope_dragon"]
+        },
+        "topText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "bottomText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "sticker": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "textColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "reactCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "roomId",
+        "authorUid",
+        "authorAlias",
+        "templateId",
+        "topText",
+        "bottomText",
+        "sticker",
+        "textColor",
+        "reactCount",
+        "createdAt"
+      ]
+    },
+    "MemeReact": {
+      "title": "MemeReact",
+      "description": "Reaksi unik pemain pada meme.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reaction": {
+          "type": "string",
+          "enum": ["haha", "relate", "valid"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "reaction", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/players/{uid}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Profil karakter RPG pribadi milik pemain."
+    },
+    "/players/{uid}/joinedRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/JoinedRoom" },
+      "description": "Daftar bookmark ruang retrospective milik pemain."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Ruang guild retrospective tim."
+    },
+    "/rooms/{roomId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/RoomMember" },
+      "description": "Daftar anggota aktif di ruang retrospective."
+    },
+    "/rooms/{roomId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/FeedbackCard" },
+      "description": "Kartu feedback anonim atau bernama di ruang retrospective."
+    },
+    "/rooms/{roomId}/cards/{cardId}/votes/{uid}": {
+      "schema": { "$ref": "#/entities/CardVote" },
+      "description": "Catatan upvote unik untuk kartu feedback."
+    },
+    "/rooms/{roomId}/memes/{memeId}": {
+      "schema": { "$ref": "#/entities/MemePost" },
+      "description": "Meme ice breaking yang dibagikan ke ruang retrospective."
+    },
+    "/rooms/{roomId}/memes/{memeId}/reacts/{uid}": {
+      "schema": { "$ref": "#/entities/MemeReact" },
+      "description": "Catatan reaksi unik untuk meme."
+    }
+  }
+}

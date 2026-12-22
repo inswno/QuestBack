@@ -1,0 +1,6 @@
+{
+  "name": "QuestBack",
+  "description": "Game retrospective tim online bergaya RPG Gen Z dengan feedback anonim lintas tim, avatar lucu, sistem level & badge, dan meme generator ice breaking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
