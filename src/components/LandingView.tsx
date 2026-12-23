@@ -53,14 +53,11 @@ export function LandingView({
       <section className="grid lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-between gap-7 py-2">
           <div className="space-y-5">
-            <p className="text-xs font-medium tracking-wide text-amber-400">
-              Akuntansi & Keuangan · Solo, Duo, atau Gabungan Tim
-            </p>
             <h1 className="text-4xl sm:text-5xl font-bold leading-[1.08] tracking-tight text-[#f4f7fa]">
-              Evaluasi tutup buku jujur tanpa drama, bareng satu guild.
+              Spill realita tutup buku, <span className="text-amber-400">zero drama</span>, bareng satu guild.
             </h1>
-            <p className="text-base text-slate-300 leading-relaxed max-w-xl">
-              Ubah sesi retrospective akuntansi & keuangan yang biasanya tegang jadi permainan RPG santai. Bisa dimainkan sendiri (Solo), berdua (Duo), atau gabungan satu tim lengkap dengan feedback anonim, level & badge, serta meme studio keuangan.
+            <p className="text-base text-slate-300 leading-relaxed max-w-xl text-justify">
+              No more retro yang kaku dan bikin overthinking. Di sini evaluasi keuangan berasa kayak main RPG santai — bebas gaskan Solo, Duo, atau satu squad bareng tim. Curhat anonim aman, naik level & koleksi badge, plus spill meme keuangan biar vibe tetap slay.
             </p>
           </div>
 

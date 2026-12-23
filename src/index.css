@@ -37,6 +37,22 @@
     font-family: "Bricolage Grotesque", system-ui, sans-serif;
     text-wrap: balance;
   }
+
+  p {
+    text-align: justify;
+    text-justify: inter-word;
+  }
+}
+
+/* Keep compact utility labels/single-line badges left/center crisp where explicitly requested */
+.text-left {
+  text-align: left;
+}
+.text-center {
+  text-align: center;
+}
+.text-right {
+  text-align: right;
 }
 
 .tabular-nums {

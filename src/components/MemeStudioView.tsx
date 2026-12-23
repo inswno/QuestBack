@@ -61,6 +61,30 @@ const FUN_PRESETS = [
     bottomText: 'TIM OPERASIONAL: "EH, INVOICE VENDOR BELUM KEINPUT"',
     sticker: 'BALANCE!',
   },
+  {
+    templateId: 'ai_audit' as MemeTemplateId,
+    topText: 'PAKE AI BUAT RAPIIN REKAP 2027',
+    bottomText: 'YANG DIKASIH: 120 SLIDE PROYEKSI MASA DEPAN',
+    sticker: 'AI VERIFIED?',
+  },
+  {
+    templateId: 'doom_spending' as MemeTemplateId,
+    topText: 'RESOLUSI KEUANGAN 2027: POTONG BIAYA',
+    bottomText: 'TAGIHAN SAAS BULAN PERTAMA: NAIK 2 KALI LIPAT',
+    sticker: 'OVER BUDGET',
+  },
+  {
+    templateId: 'cashflow_roller' as MemeTemplateId,
+    topText: 'ARUS KAS PAGI: AMAN SENTOSA',
+    bottomText: 'ARUS KAS SORE: AUTO BUKA FORECAST ULANG',
+    sticker: 'LIQUIDITY',
+  },
+  {
+    templateId: 'soft_close' as MemeTemplateId,
+    topText: 'JANJI CLOSING CEPAT H+2',
+    bottomText: 'STATUS: "KAK, TINGGAL TANDA TANGAN 1 LAGI YA"',
+    sticker: 'CLOSING!',
+  },
 ];
 
 export function MemeStudioView({

@@ -24,32 +24,32 @@ export interface AvatarOption {
 export const AVATARS: AvatarOption[] = [
   {
     key: 'cat_mage',
-    label: 'Oyen Mage',
-    tagline: 'Jeli cek selisih di neraca',
+    label: 'Oyen Strategi',
+    tagline: 'Jeli membaca angka, cashflow, dan peluang keuangan.',
     src: '/src/assets/images/avatar_cat_mage_1797842463591.jpg',
     gradient: 'from-amber-700/60 to-slate-900',
     accent: '#f59e0b',
   },
   {
     key: 'frog_knight',
-    label: 'Kodok Paladin',
-    tagline: 'Tameng utama saat tutup buku',
+    label: 'Kodok Penjaga',
+    tagline: 'Garda terdepan menjaga kestabilan anggaran dan risiko.',
     src: '/src/assets/images/avatar_frog_knight_1797842463855.jpg',
     gradient: 'from-emerald-700/60 to-slate-900',
     accent: '#10b981',
   },
   {
     key: 'shiba_bard',
-    label: 'Shiba Bard',
-    tagline: 'Pencair suasana & raja meme pajak',
+    label: 'Shiba Harmoni',
+    tagline: 'Pencair suasana tim saat deadline laporan keuangan.',
     src: '/src/assets/images/avatar_shiba_bard_1797842462792.jpg',
     gradient: 'from-orange-700/60 to-slate-900',
     accent: '#fb923c',
   },
   {
     key: 'bunny_rogue',
-    label: 'Kelinci Kopi',
-    tagline: 'Sat-set beresin rekonsiliasi bank',
+    label: 'Kelinci Cepat',
+    tagline: 'Lincah merapikan data, analisis, dan keputusan finansial.',
     src: '/src/assets/images/avatar_bunny_rogue_1797842462500.jpg',
     gradient: 'from-teal-700/60 to-slate-900',
     accent: '#38bdf8',
@@ -62,10 +62,10 @@ export const AVATAR_MAP: Record<AvatarKey, AvatarOption> = AVATARS.reduce(
 );
 
 export const RPG_CLASSES: { value: RpgClass; desc: string; perk: string }[] = [
-  { value: 'Strategist', desc: 'Ahli susun cashflow, budget & action plan', perk: 'Perencana Anggaran' },
-  { value: 'Bug Hunter', desc: 'Teliti melacak selisih jurnal & faktur', perk: 'Detektif Selisih' },
-  { value: 'Vibe Keeper', desc: 'Menjaga energi tim tetap adem saat closing', perk: 'Anti Burnout' },
-  { value: 'Bridge Builder', desc: 'Penghubung solid keuangan, operasional & auditor', perk: 'Lintas Divisi' },
+  { value: 'Strategist', desc: 'Perancang cashflow, budgeting, dan proyeksi keuangan.', perk: 'Perencana' },
+  { value: 'Bug Hunter', desc: 'Teliti melacak anomali transaksi, selisih, dan risiko.', perk: 'Analis Teliti' },
+  { value: 'Vibe Keeper', desc: 'Menjaga fokus dan energi tim tetap stabil saat sibuk.', perk: 'Penjaga Vibe' },
+  { value: 'Bridge Builder', desc: 'Penghubung solid divisi keuangan, operasional, dan partner.', perk: 'Kolaborator' },
 ];
 
 export interface RoomModeDef {
@@ -388,9 +388,53 @@ export const MEME_TEMPLATES: MemeTemplateDef[] = [
     defaultBottom: 'DIVISI LAIN: "OH YA, ADA NOTA BULAN LALU"',
     defaultSticker: 'BALANCE!',
   },
+  {
+    id: 'ai_audit',
+    label: 'AI Finance 2027',
+    desc: 'Trend pakai AI buat cek angka & rumus',
+    defaultTop: 'MINTA AI CEK RUMUS EXCEL KEUANGAN',
+    defaultBottom: 'MALAH DIKASIH SARAN RESTRUKTURISASI',
+    defaultSticker: 'AI VERIFIED?',
+  },
+  {
+    id: 'doom_spending',
+    label: 'Budget vs Realita',
+    desc: 'Resolusi hemat vs biaya subscription 2027',
+    defaultTop: 'RENCANA BUDGET 2027: HEMAT & RAMPING',
+    defaultBottom: 'REALITA: LANGGANAN TOOLS NAMBAH TERUS',
+    defaultSticker: 'OVER BUDGET',
+  },
+  {
+    id: 'cashflow_roller',
+    label: 'Cashflow Harian',
+    desc: 'Naik tajam pagi, turun drastis sore',
+    defaultTop: 'SALDO PAGI: MODE SULTAN PENUH',
+    defaultBottom: 'SORE HABIS BAYAR VENDOR: MODE HEMAT',
+    defaultSticker: 'LIQUIDITY',
+  },
+  {
+    id: 'soft_close',
+    label: 'Soft Close H+2',
+    desc: 'Janji closing cepat tapi nyangkut approval',
+    defaultTop: 'TARGET 2027: CLOSING H+2 TANPA LEMBUR',
+    defaultBottom: 'STATUS: MENUNGGU 1 APPROVAL LAGI YA',
+    defaultSticker: 'PENDING 1',
+  },
 ];
 
-export const MEME_STICKERS = ['', 'BALANCE!', 'SELISIH Rp1', 'AUDIT MODE', 'DEADLINE SPT', 'CLOSING!', 'NO CAP', 'VALID'];
+export const MEME_STICKERS = [
+  '',
+  'BALANCE!',
+  'SELISIH Rp1',
+  'AUDIT MODE',
+  'DEADLINE SPT',
+  'CLOSING!',
+  'AI VERIFIED?',
+  'OVER BUDGET',
+  'LIQUIDITY',
+  'NO CAP',
+  'VALID',
+];
 export const MEME_TEXT_COLORS = ['#ffffff', '#fde047', '#6ee7b7', '#fda4af', '#7dd3fc'];
 
 export const MOOD_OPTIONS = [

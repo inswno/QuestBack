@@ -393,7 +393,18 @@
         },
         "templateId": {
           "type": "string",
-          "enum": ["burning_duck", "meeting_scroll", "friday_deploy", "client_approve", "demo_bug", "scope_dragon"]
+          "enum": [
+            "burning_duck",
+            "meeting_scroll",
+            "friday_deploy",
+            "client_approve",
+            "demo_bug",
+            "scope_dragon",
+            "ai_audit",
+            "doom_spending",
+            "cashflow_roller",
+            "soft_close"
+          ]
         },
         "topText": {
           "type": "string",

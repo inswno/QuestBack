@@ -65,7 +65,18 @@ service cloud.firestore {
     }
 
     function isValidTemplate(val) {
-      return val is string && val in ['burning_duck', 'meeting_scroll', 'friday_deploy', 'client_approve', 'demo_bug', 'scope_dragon'];
+      return val is string && val in [
+        'burning_duck',
+        'meeting_scroll',
+        'friday_deploy',
+        'client_approve',
+        'demo_bug',
+        'scope_dragon',
+        'ai_audit',
+        'doom_spending',
+        'cashflow_roller',
+        'soft_close'
+      ];
     }
 
     function isRoomHost(roomId) {

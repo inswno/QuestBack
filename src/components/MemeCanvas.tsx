@@ -235,6 +235,227 @@ function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, template
     return;
   }
 
+  if (templateId === 'ai_audit') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#0a1f2c');
+    grad.addColorStop(1, '#113a45');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Mini spreadsheet window
+    ctx.fillStyle = '#0f172a';
+    drawRoundedRect(ctx, 64, 130, 380, 330, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#064e3b';
+    drawRoundedRect(ctx, 84, 152, 340, 44, 10);
+    ctx.fill();
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = 'bold 20px "JetBrains Mono", monospace';
+    ctx.fillText('fx =SUM(A1:Z999)', 102, 181);
+
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = r === 3 && c === 2 ? '#7f1d1d' : '#1e293b';
+        drawRoundedRect(ctx, 84 + c * 116, 214 + r * 58, 106, 46, 8);
+        ctx.fill();
+        ctx.fillStyle = r === 3 && c === 2 ? '#fda4af' : '#cbd5e1';
+        ctx.font = 'bold 18px "JetBrains Mono", monospace';
+        ctx.fillText(
+          r === 3 && c === 2 ? '#REF!' : c === 2 ? 'OK' : `B${r + 1}`,
+          104 + c * 116,
+          244 + r * 58
+        );
+      }
+    }
+
+    // AI assistant bubble card
+    ctx.fillStyle = '#fef3c7';
+    drawRoundedRect(ctx, 470, 175, 266, 235, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.fillText('AI COPILOT 2027', 603, 224);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 26px "Bricolage Grotesque", sans-serif';
+    ctx.fillText('Cek 1 rumus?', 603, 282);
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Sekalian saya buat', 603, 330);
+    ctx.fillText('50 slide strategi!', 603, 358);
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  if (templateId === 'doom_spending') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#1e1b2e');
+    grad.addColorStop(1, '#3b1525');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Chart baseline card
+    ctx.fillStyle = 'rgba(15, 23, 34, 0.8)';
+    drawRoundedRect(ctx, 88, 120, 624, 360, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Baseline
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(140, 412);
+    ctx.lineTo(660, 412);
+    ctx.stroke();
+
+    // Budget bar (neat & small)
+    ctx.fillStyle = '#10b981';
+    drawRoundedRect(ctx, 195, 290, 150, 122, 16);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d1fae5';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.fillText('BUDGET', 270, 448);
+    ctx.fillStyle = '#052e16';
+    ctx.font = 'bold 26px "JetBrains Mono", monospace';
+    ctx.fillText('100%', 270, 362);
+
+    // Actual bar (bursting sky high!)
+    ctx.fillStyle = '#f43f5e';
+    drawRoundedRect(ctx, 435, 138, 150, 274, 16);
+    ctx.fill();
+    ctx.fillStyle = '#fda4af';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.fillText('REALITA', 510, 448);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px "JetBrains Mono", monospace';
+    ctx.fillText('284%', 510, 255);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('+ Tools SaaS', 510, 290);
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  if (templateId === 'cashflow_roller') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#0b192c');
+    grad.addColorStop(1, '#102a43');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid backdrop
+    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+    ctx.lineWidth = 2;
+    for (let x = 80; x <= 720; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 120);
+      ctx.lineTo(x, 470);
+      ctx.stroke();
+    }
+    for (let y = 140; y <= 460; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(80, y);
+      ctx.lineTo(720, y);
+      ctx.stroke();
+    }
+
+    // Rollercoaster cashflow line
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(90, 390);
+    ctx.lineTo(220, 155);
+    ctx.lineTo(310, 175);
+    ctx.lineTo(445, 435);
+    ctx.lineTo(575, 295);
+    ctx.lineTo(705, 442);
+    ctx.stroke();
+
+    // High point marker
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath();
+    ctx.arc(220, 155, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.fillText('PAGI: SULTAN', 120, 134);
+
+    // Low point marker
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.arc(445, 435, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fda4af';
+    ctx.fillText('SORE: BAYAR VENDOR', 340, 474);
+    return;
+  }
+
+  if (templateId === 'soft_close') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#172554');
+    grad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Calendar card H+2
+    ctx.fillStyle = '#f8fafc';
+    drawRoundedRect(ctx, 110, 150, 230, 270, 24);
+    ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    drawRoundedRect(ctx, 110, 150, 230, 68, 24);
+    ctx.fill();
+    ctx.fillRect(110, 190, 230, 28);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 24px "JetBrains Mono", monospace';
+    ctx.fillText('TARGET', 225, 194);
+    ctx.font = 'bold 92px "Bricolage Grotesque", sans-serif';
+    ctx.fillText('H+2', 225, 336);
+    ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('Soft Close 2027', 225, 386);
+
+    // Pending approval box
+    ctx.fillStyle = '#1e293b';
+    drawRoundedRect(ctx, 386, 175, 315, 220, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Progress ring
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(544, 255, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(544, 255, 42, -Math.PI / 2, Math.PI * 0.9);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 24px "JetBrains Mono", monospace';
+    ctx.fillText('PENDING: 1 SIGN', 544, 340);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('"Bentar ya, masih meeting"', 544, 372);
+    ctx.textAlign = 'left';
+    return;
+  }
+
   // scope_dragon -> Jurnal Penyesuaian Boss Fight
   const grad = ctx.createLinearGradient(0, 0, w, h);
   grad.addColorStop(0, '#1e293b');

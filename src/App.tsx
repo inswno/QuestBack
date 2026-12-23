@@ -955,7 +955,7 @@ function QuestBackApp() {
 
       <footer className="border-t border-[#2a3a50]/60 py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
-          <p>QuestBack · Retrospective akuntansi & keuangan untuk Solo, Duo, & Tim</p>
+          <p className="text-left">QuestBack · Retrospective Keuangan</p>
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}

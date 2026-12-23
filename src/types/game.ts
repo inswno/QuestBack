@@ -14,7 +14,11 @@ export type MemeTemplateId =
   | 'friday_deploy'
   | 'client_approve'
   | 'demo_bug'
-  | 'scope_dragon';
+  | 'scope_dragon'
+  | 'ai_audit'
+  | 'doom_spending'
+  | 'cashflow_roller'
+  | 'soft_close';
 export type MemeReactionType = 'haha' | 'relate' | 'valid';
 
 export interface PlayerDoc {
