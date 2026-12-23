@@ -9,6 +9,7 @@ interface ProfileViewProps {
   player: PlayerDoc | null;
   joinedRooms: JoinedRoomDoc[];
   onSignIn: () => void;
+  onStartDemo: () => void;
   onSaveProfile: (patch: {
     displayName: string;
     avatarKey: AvatarKey;
@@ -25,6 +26,7 @@ export function ProfileView({
   player,
   joinedRooms,
   onSignIn,
+  onStartDemo,
   onSaveProfile,
   onOpenRoom,
   busy,
@@ -54,16 +56,25 @@ export function ProfileView({
           ))}
         </div>
         <h1 className="text-3xl font-bold text-white">Siapkan Karakter RPG Kamu</h1>
-        <p className="text-slate-300 max-w-md mx-auto">
-          Masuk untuk menyimpan level, XP, badge pencapaian, serta daftar ruang retrospective tim kamu.
+        <p className="text-slate-300 max-w-md mx-auto text-center">
+          Masuk untuk menyimpan progres secara permanen, atau coba Akun Demo tanpa email (data sementara).
         </p>
-        <button
-          type="button"
-          onClick={onSignIn}
-          className="px-6 py-3 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors cursor-pointer"
-        >
-          Masuk & Buat Karakter
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="px-6 py-3 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors cursor-pointer"
+          >
+            Masuk & Buat Karakter
+          </button>
+          <button
+            type="button"
+            onClick={onStartDemo}
+            className="px-6 py-3 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/25 transition-colors cursor-pointer"
+          >
+            Coba Akun Demo
+          </button>
+        </div>
       </div>
     );
   }

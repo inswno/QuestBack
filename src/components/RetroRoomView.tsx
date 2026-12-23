@@ -44,6 +44,7 @@ import { RetroTimer } from './RetroTimer';
 
 interface RetroRoomViewProps {
   isSignedIn: boolean;
+  isDemo?: boolean;
   player: PlayerDoc | null;
   room: RoomDoc | null;
   members: RoomMemberDoc[];
@@ -52,6 +53,7 @@ interface RetroRoomViewProps {
   muted: boolean;
   onNotify: (title: string, tone: 'success' | 'info' | 'error', subtitle?: string) => void;
   onSignIn: () => void;
+  onStartDemo: () => void;
   onJoinByCode: (code: string) => Promise<void>;
   onGoHome: () => void;
   onGoMemeStudio: () => void;
@@ -84,6 +86,7 @@ interface RetroRoomViewProps {
 
 export function RetroRoomView({
   isSignedIn,
+  isDemo,
   player,
   room,
   members,
@@ -92,6 +95,7 @@ export function RetroRoomView({
   muted,
   onNotify,
   onSignIn,
+  onStartDemo,
   onJoinByCode,
   onGoHome,
   onGoMemeStudio,
@@ -158,16 +162,25 @@ export function RetroRoomView({
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-5">
         <h1 className="text-3xl font-bold text-white">Masuk ke Ruang Retrospective</h1>
-        <p className="text-slate-300 text-sm">
-          Silakan masuk terlebih dahulu agar kamu bisa ikut membuat ruang, menulis feedback anonim, dan mengumpulkan XP.
+        <p className="text-slate-300 text-sm text-center">
+          Silakan masuk terlebih dahulu, atau langsung coba Akun Demo tanpa email (data tidak tersimpan).
         </p>
-        <button
-          type="button"
-          onClick={onSignIn}
-          className="px-6 py-3 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 cursor-pointer"
-        >
-          Masuk & Mulai
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="px-6 py-3 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 cursor-pointer"
+          >
+            Masuk & Mulai
+          </button>
+          <button
+            type="button"
+            onClick={onStartDemo}
+            className="px-6 py-3 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/25 cursor-pointer"
+          >
+            Coba Akun Demo
+          </button>
+        </div>
       </div>
     );
   }
@@ -372,6 +385,12 @@ export function RetroRoomView({
                   <span className={isHost ? 'text-amber-300 font-medium' : 'text-slate-300'}>
                     Peranmu: {isHost ? 'Moderator' : 'Anggota'}
                   </span>
+                </>
+              )}
+              {isDemo && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className="text-emerald-300 font-medium">Mode Demo (tidak disimpan)</span>
                 </>
               )}
             </p>

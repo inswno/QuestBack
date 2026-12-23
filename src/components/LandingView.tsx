@@ -9,6 +9,7 @@ interface LandingViewProps {
   player: PlayerDoc | null;
   joinedRooms: JoinedRoomDoc[];
   onSignIn: () => void;
+  onStartDemo: () => void;
   onCreateRoom: (title: string, mode: RoomMode) => Promise<void>;
   onJoinRoom: (code: string) => Promise<void>;
   onOpenMemeStudio: () => void;
@@ -21,6 +22,7 @@ export function LandingView({
   player,
   joinedRooms,
   onSignIn,
+  onStartDemo,
   onCreateRoom,
   onJoinRoom,
   onOpenMemeStudio,
@@ -71,6 +73,14 @@ export function LandingView({
               >
                 Masuk & Mulai Main
                 <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onStartDemo}
+                disabled={busy}
+                className="px-5 py-3 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/25 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                Coba Akun Demo
               </button>
               <button
                 type="button"

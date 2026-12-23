@@ -14,6 +14,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -35,6 +36,12 @@ import {
   OperationType,
   testConnection,
 } from './lib/firebase';
+import {
+  createDemoSnapshot,
+  DEMO_ROOM_ID,
+  DEMO_UID,
+  type DemoRoomBundle,
+} from './lib/demoData';
 import {
   calcLevel,
   evaluateUnlockedBadges,
@@ -77,6 +84,7 @@ function QuestBackApp() {
   const [view, setView] = useState<AppView>('home');
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
   const [player, setPlayer] = useState<PlayerDoc | null>(null);
   const [joinedRooms, setJoinedRooms] = useState<JoinedRoomDoc[]>([]);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
@@ -90,11 +98,17 @@ function QuestBackApp() {
   const [muted, setMuted] = useState(false);
   const [notices, setNotices] = useState<ToastNotice[]>([]);
   const playerRef = useRef<PlayerDoc | null>(null);
+  const isDemoRef = useRef(false);
+  const demoRoomsRef = useRef<Record<string, DemoRoomBundle>>({});
   const pendingRoomCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
     playerRef.current = player;
   }, [player]);
+
+  useEffect(() => {
+    isDemoRef.current = isDemo;
+  }, [isDemo]);
 
   // Read ?room=CODE from invite URL once on boot
   useEffect(() => {
@@ -130,7 +144,11 @@ function QuestBackApp() {
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
-      if (!nextUser) {
+      if (nextUser) {
+        setIsDemo(false);
+        isDemoRef.current = false;
+        demoRoomsRef.current = {};
+      } else if (!isDemoRef.current) {
         setPlayer(null);
         setJoinedRooms([]);
         setActiveRoomId(null);
@@ -147,8 +165,10 @@ function QuestBackApp() {
 
   // Load/bootstrap player profile & joined rooms when authenticated
   const uid = user?.uid ?? null;
+  const effectiveUid = isDemo ? DEMO_UID : uid;
+  const isAuthenticated = Boolean(user) || isDemo;
   useEffect(() => {
-    if (!authReady || !uid || !user) return;
+    if (!authReady || !uid || !user || isDemo) return;
     let cancelled = false;
 
     const loadProfile = async () => {
@@ -209,10 +229,11 @@ function QuestBackApp() {
       cancelled = true;
       unsubJoined();
     };
-  }, [authReady, uid, user, pushNotice]);
+  }, [authReady, uid, user, isDemo, pushNotice]);
 
   // Live room listeners (room doc, members, cards, memes)
   useEffect(() => {
+    if (isDemo) return;
     if (!authReady || !uid || !activeRoomId) {
       setActiveRoom(null);
       setMembers([]);
@@ -275,7 +296,21 @@ function QuestBackApp() {
       unsubCards();
       unsubMemes();
     };
-  }, [authReady, uid, activeRoomId, pushNotice]);
+  }, [authReady, uid, activeRoomId, isDemo, pushNotice]);
+
+  const applyDemoBundle = useCallback((bundle: DemoRoomBundle | null) => {
+    if (!bundle) {
+      setActiveRoom(null);
+      setMembers([]);
+      setCards([]);
+      setMemes([]);
+      return;
+    }
+    setActiveRoom(bundle.room);
+    setMembers(bundle.members);
+    setCards(bundle.cards);
+    setMemes(bundle.memes);
+  }, []);
 
   // Helper: award XP + evaluate badges + update player doc
   const awardProgress = useCallback(
@@ -285,7 +320,7 @@ function QuestBackApp() {
       ctx?: { direction?: FeedbackDirection }
     ) => {
       const currentPlayer = playerRef.current;
-      if (!currentPlayer || !uid) return;
+      if (!currentPlayer || !effectiveUid) return;
       const nextXp = Math.min(100000, currentPlayer.xp + xpGain);
       const nextLevel = calcLevel(nextXp);
       const leveledUp = nextLevel > currentPlayer.level;
@@ -304,6 +339,27 @@ function QuestBackApp() {
       candidate.unlockedBadges = nextBadges;
       playerRef.current = candidate;
 
+      const emitFeedback = () => {
+        if (leveledUp) {
+          playSound('levelup', muted);
+          fireConfetti();
+          pushNotice(`Level Up ke Lv.${nextLevel}!`, 'badge', `Kamu mendapatkan +${xpGain} XP.`);
+        } else if (newlyUnlocked.length > 0) {
+          playSound('badge', muted);
+          fireConfetti();
+          pushNotice(`Badge Terbuka: ${newlyUnlocked[0].name}`, 'badge', newlyUnlocked[0].desc);
+        } else if (xpGain > 0) {
+          pushNotice(`+${xpGain} XP didapat`, 'xp');
+        }
+      };
+
+      if (isDemoRef.current) {
+        setPlayer(candidate);
+        emitFeedback();
+        return;
+      }
+
+      if (!uid) return;
       try {
         await updateDoc(doc(db, 'players', uid), {
           xp: candidate.xp,
@@ -317,24 +373,35 @@ function QuestBackApp() {
           updatedAt: serverTimestamp(),
         });
         setPlayer(candidate);
-
-        if (leveledUp) {
-          playSound('levelup', muted);
-          fireConfetti();
-          pushNotice(`Level Up ke Lv.${nextLevel}!`, 'badge', `Kamu mendapatkan +${xpGain} XP.`);
-        } else if (newlyUnlocked.length > 0) {
-          playSound('badge', muted);
-          fireConfetti();
-          pushNotice(`Badge Terbuka: ${newlyUnlocked[0].name}`, 'badge', newlyUnlocked[0].desc);
-        } else if (xpGain > 0) {
-          pushNotice(`+${xpGain} XP didapat`, 'xp');
-        }
+        emitFeedback();
       } catch (err) {
         console.error('XP update error:', err);
       }
     },
-    [uid, muted, pushNotice]
+    [uid, effectiveUid, muted, pushNotice]
   );
+
+  // Start ephemeral demo session (no email, no Firestore reads/writes)
+  const handleStartDemo = () => {
+    const snap = createDemoSnapshot();
+    demoRoomsRef.current = snap.rooms;
+    isDemoRef.current = true;
+    setIsDemo(true);
+    setPlayer(snap.player);
+    playerRef.current = snap.player;
+    setJoinedRooms(snap.joinedRooms);
+    setActiveRoomId(DEMO_ROOM_ID);
+    applyDemoBundle(snap.rooms[DEMO_ROOM_ID]);
+    setMyVotes(new Set());
+    setMyMemeReacts({});
+    setView('room');
+    playSound('submit', muted);
+    pushNotice(
+      'Akun Demo aktif',
+      'info',
+      'Bebas coba semua fitur tanpa email. Data bersifat sementara & tidak tersimpan.'
+    );
+  };
 
   // Auth actions
   const handleSignIn = async () => {
@@ -350,6 +417,20 @@ function QuestBackApp() {
   };
 
   const handleSignOut = async () => {
+    if (isDemo) {
+      isDemoRef.current = false;
+      setIsDemo(false);
+      demoRoomsRef.current = {};
+      setPlayer(null);
+      setJoinedRooms([]);
+      setActiveRoomId(null);
+      applyDemoBundle(null);
+      setMyVotes(new Set());
+      setMyMemeReacts({});
+      setView('home');
+      pushNotice('Keluar dari mode Demo', 'info');
+      return;
+    }
     try {
       await signOut(auth);
       setView('home');
@@ -367,7 +448,30 @@ function QuestBackApp() {
     teamType: TeamType;
     teamName: string;
   }) => {
-    if (!player || !uid) return;
+    if (!player || !effectiveUid) return;
+    if (isDemo) {
+      const nextPlayer: PlayerDoc = { ...player, ...patch };
+      setPlayer(nextPlayer);
+      playerRef.current = nextPlayer;
+      if (activeRoomId && demoRoomsRef.current[activeRoomId]) {
+        const bundle = demoRoomsRef.current[activeRoomId];
+        const nextBundle: DemoRoomBundle = {
+          ...bundle,
+          room: bundle.room.hostUid === DEMO_UID
+            ? { ...bundle.room, hostName: patch.displayName }
+            : bundle.room,
+          members: bundle.members.map((m) =>
+            m.uid === DEMO_UID ? { ...m, ...patch, updatedAt: Timestamp.now() } : m
+          ),
+        };
+        demoRoomsRef.current[activeRoomId] = nextBundle;
+        applyDemoBundle(nextBundle);
+      }
+      playSound('submit', muted);
+      pushNotice('Profil Demo diperbarui', 'success', 'Perubahan hanya sementara di sesi ini.');
+      return;
+    }
+    if (!uid) return;
     setBusy(true);
     try {
       await updateDoc(doc(db, 'players', uid), {
@@ -400,7 +504,47 @@ function QuestBackApp() {
 
   // Create room (two-step so rules see parent room exists before creating member!)
   const handleCreateRoom = async (title: string, mode: RoomMode) => {
-    if (!player || !uid) return;
+    if (!player || !effectiveUid) return;
+    if (isDemo) {
+      const roomId = generateRoomCode();
+      const nowTs = Timestamp.now();
+      const newRoom: RoomDoc = {
+        id: roomId,
+        title: title.slice(0, 64),
+        mode,
+        phase: 'ICE_BREAKING',
+        hostUid: DEMO_UID,
+        hostName: player.displayName,
+        cardCount: 0,
+        memeCount: 0,
+        memberCount: 1,
+        createdAt: nowTs,
+        updatedAt: nowTs,
+      };
+      const newMember: RoomMemberDoc = {
+        uid: DEMO_UID,
+        displayName: player.displayName,
+        avatarKey: player.avatarKey,
+        rpgClass: player.rpgClass,
+        teamType: player.teamType,
+        teamName: player.teamName,
+        level: player.level,
+        mood: 4,
+        joinedAt: nowTs,
+        updatedAt: nowTs,
+      };
+      const bundle: DemoRoomBundle = { room: newRoom, members: [newMember], cards: [], memes: [] };
+      demoRoomsRef.current[roomId] = bundle;
+      setJoinedRooms((prev) => [{ roomId, title: newRoom.title, mode, role: 'host', joinedAt: nowTs }, ...prev]);
+      setActiveRoomId(roomId);
+      applyDemoBundle(bundle);
+      setView('room');
+      playSound('submit', muted);
+      await awardProgress(XP_REWARDS.CREATE_ROOM, { roomsCreated: 1 });
+      pushNotice(`Ruang Demo ${roomId} siap dicoba`, 'success', 'Data tidak tersimpan permanen.');
+      return;
+    }
+    if (!uid) return;
     setBusy(true);
     const roomId = generateRoomCode();
     try {
@@ -454,11 +598,24 @@ function QuestBackApp() {
 
   // Join room by code
   const handleJoinRoom = async (code: string) => {
-    if (!player || !uid) {
+    if (!player || !effectiveUid) {
       pushNotice('Masuk dulu untuk bergabung', 'info');
       return;
     }
     const clean = code.trim().toUpperCase();
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[clean];
+      if (!bundle) {
+        pushNotice(`Ruang Demo ${clean} tidak ditemukan`, 'error', `Coba kode ${DEMO_ROOM_ID} atau buat ruang baru.`);
+        return;
+      }
+      setActiveRoomId(clean);
+      applyDemoBundle(bundle);
+      setView('room');
+      playSound('pop', muted);
+      return;
+    }
+    if (!uid) return;
     setBusy(true);
     try {
       const roomRef = doc(db, 'rooms', clean);
@@ -545,7 +702,25 @@ function QuestBackApp() {
 
   // Phase change (Host only)
   const handleAdvancePhase = async (nextPhase: RoomPhase) => {
-    if (!activeRoomId || !activeRoom || !uid || activeRoom.hostUid !== uid) return;
+    if (!activeRoomId || !activeRoom || !effectiveUid || activeRoom.hostUid !== effectiveUid) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: { ...bundle.room, phase: nextPhase, updatedAt: Timestamp.now() },
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      if (nextPhase === 'SUMMARY') {
+        fireConfetti();
+        playSound('levelup', muted);
+      } else {
+        playSound('pop', muted);
+      }
+      return;
+    }
+    if (!uid) return;
     try {
       await updateDoc(doc(db, 'rooms', activeRoomId), {
         phase: nextPhase,
@@ -564,7 +739,22 @@ function QuestBackApp() {
 
   // Mood check-in
   const handleUpdateMood = async (mood: number) => {
-    if (!activeRoomId || !uid) return;
+    if (!activeRoomId || !effectiveUid) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        members: bundle.members.map((m) =>
+          m.uid === DEMO_UID ? { ...m, mood, updatedAt: Timestamp.now() } : m
+        ),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('pop', muted);
+      return;
+    }
+    if (!uid) return;
     try {
       await updateDoc(doc(db, 'rooms', activeRoomId, 'members', uid), {
         mood,
@@ -585,9 +775,42 @@ function QuestBackApp() {
     displayAlias: string;
     aliasAvatarKey: AvatarKey;
   }) => {
-    if (!activeRoomId || !uid) return;
-    setBusy(true);
+    if (!activeRoomId || !effectiveUid) return;
     const cardId = generateId('card');
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nowTs = Timestamp.now();
+      const newCard: FeedbackCardDoc = {
+        id: cardId,
+        roomId: activeRoomId,
+        authorUid: DEMO_UID,
+        isAnonymous: payload.isAnonymous,
+        displayAlias: payload.displayAlias.slice(0, 40),
+        aliasAvatarKey: payload.aliasAvatarKey,
+        category: payload.category,
+        direction: payload.direction,
+        message: payload.message.slice(0, 500),
+        status: 'open',
+        actionPlan: '',
+        actionOwner: '',
+        upvoteCount: 0,
+        createdAt: nowTs,
+        updatedAt: nowTs,
+      };
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: { ...bundle.room, cardCount: bundle.room.cardCount + 1, updatedAt: nowTs },
+        cards: [newCard, ...bundle.cards],
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('submit', muted);
+      await awardProgress(XP_REWARDS.POST_CARD, { cardsPosted: 1 }, { direction: payload.direction });
+      return;
+    }
+    if (!uid) return;
+    setBusy(true);
     try {
       const batch = writeBatch(db);
       batch.set(doc(db, 'rooms', activeRoomId, 'cards', cardId), {
@@ -623,8 +846,34 @@ function QuestBackApp() {
 
   // Atomic upvote toggle
   const handleToggleVote = async (card: FeedbackCardDoc) => {
-    if (!activeRoomId || !uid) return;
+    if (!activeRoomId || !effectiveUid) return;
     const alreadyVoted = myVotes.has(card.id);
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        cards: bundle.cards.map((c) =>
+          c.id === card.id
+            ? { ...c, upvoteCount: Math.max(0, c.upvoteCount + (alreadyVoted ? -1 : 1)), updatedAt: Timestamp.now() }
+            : c
+        ),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      setMyVotes((prev) => {
+        const next = new Set(prev);
+        if (alreadyVoted) next.delete(card.id);
+        else next.add(card.id);
+        return next;
+      });
+      if (!alreadyVoted) {
+        playSound('upvote', muted);
+        await awardProgress(XP_REWARDS.UPVOTE_CARD, { votesGiven: 1 });
+      }
+      return;
+    }
+    if (!uid) return;
     const cardRef = doc(db, 'rooms', activeRoomId, 'cards', card.id);
     const voteRef = doc(db, 'rooms', activeRoomId, 'cards', card.id, 'votes', uid);
     try {
@@ -660,6 +909,25 @@ function QuestBackApp() {
     actionOwner: string
   ) => {
     if (!activeRoomId) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        cards: bundle.cards.map((c) =>
+          c.id === card.id ? { ...c, status, actionPlan, actionOwner, updatedAt: Timestamp.now() } : c
+        ),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('submit', muted);
+      if (card.status !== 'resolved' && status === 'resolved') {
+        await awardProgress(XP_REWARDS.RESOLVE_CARD, { resolvedCount: 1 });
+      } else {
+        pushNotice('Action plan diperbarui', 'success');
+      }
+      return;
+    }
     setBusy(true);
     try {
       await updateDoc(doc(db, 'rooms', activeRoomId, 'cards', card.id), {
@@ -687,6 +955,21 @@ function QuestBackApp() {
     patch: { message: string; category: FeedbackCategory; direction: FeedbackDirection }
   ) => {
     if (!activeRoomId) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        cards: bundle.cards.map((c) =>
+          c.id === card.id ? { ...c, ...patch, updatedAt: Timestamp.now() } : c
+        ),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('pop', muted);
+      pushNotice('Kartu berhasil diperbarui', 'success');
+      return;
+    }
     setBusy(true);
     try {
       await updateDoc(doc(db, 'rooms', activeRoomId, 'cards', card.id), {
@@ -706,8 +989,26 @@ function QuestBackApp() {
 
   // Hand off Moderator role (hostUid/hostName) to another member in the room
   const handleAssignModerator = async (target: RoomMemberDoc) => {
-    if (!activeRoomId || !uid || !activeRoom || activeRoom.hostUid !== uid) return;
-    if (target.uid === uid) return;
+    if (!activeRoomId || !effectiveUid || !activeRoom || activeRoom.hostUid !== effectiveUid) return;
+    if (target.uid === effectiveUid) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: {
+          ...bundle.room,
+          hostUid: target.uid,
+          hostName: target.displayName.slice(0, 32),
+          updatedAt: Timestamp.now(),
+        },
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('submit', muted);
+      pushNotice(`${target.displayName} kini Moderator`, 'success', 'Simulasi alih peran Moderator berhasil.');
+      return;
+    }
     setBusy(true);
     try {
       await updateDoc(doc(db, 'rooms', activeRoomId), {
@@ -726,7 +1027,18 @@ function QuestBackApp() {
 
   // Host delete room
   const handleDeleteRoom = async () => {
-    if (!activeRoomId || !uid || !activeRoom || activeRoom.hostUid !== uid) return;
+    if (!activeRoomId || !effectiveUid || !activeRoom || activeRoom.hostUid !== effectiveUid) return;
+    if (isDemo) {
+      const targetId = activeRoomId;
+      delete demoRoomsRef.current[targetId];
+      setJoinedRooms((prev) => prev.filter((r) => r.roomId !== targetId));
+      setActiveRoomId(null);
+      applyDemoBundle(null);
+      setView('home');
+      pushNotice(`Ruang Demo ${targetId} dihapus`, 'info');
+      return;
+    }
+    if (!uid) return;
     setBusy(true);
     try {
       const targetId = activeRoomId;
@@ -758,6 +1070,19 @@ function QuestBackApp() {
   // Delete card
   const handleDeleteCard = async (card: FeedbackCardDoc) => {
     if (!activeRoomId) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: { ...bundle.room, cardCount: Math.max(0, bundle.room.cardCount - 1), updatedAt: Timestamp.now() },
+        cards: bundle.cards.filter((c) => c.id !== card.id),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      pushNotice('Kartu dihapus', 'info');
+      return;
+    }
     try {
       const batch = writeBatch(db);
       batch.delete(doc(db, 'rooms', activeRoomId, 'cards', card.id));
@@ -780,9 +1105,39 @@ function QuestBackApp() {
     sticker: string;
     textColor: string;
   }) => {
-    if (!activeRoomId || !uid || !player) return;
-    setBusy(true);
+    if (!activeRoomId || !effectiveUid || !player) return;
     const memeId = generateId('meme');
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nowTs = Timestamp.now();
+      const newMeme: MemePostDoc = {
+        id: memeId,
+        roomId: activeRoomId,
+        authorUid: DEMO_UID,
+        authorAlias: player.displayName,
+        templateId: payload.templateId,
+        topText: payload.topText,
+        bottomText: payload.bottomText,
+        sticker: payload.sticker,
+        textColor: payload.textColor,
+        reactCount: 0,
+        createdAt: nowTs,
+      };
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: { ...bundle.room, memeCount: bundle.room.memeCount + 1, updatedAt: nowTs },
+        memes: [newMeme, ...bundle.memes],
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      playSound('submit', muted);
+      await awardProgress(XP_REWARDS.SHARE_MEME, { memesShared: 1 });
+      pushNotice('Meme tayang di galeri ruang demo!', 'success');
+      return;
+    }
+    if (!uid) return;
+    setBusy(true);
     try {
       const batch = writeBatch(db);
       batch.set(doc(db, 'rooms', activeRoomId, 'memes', memeId), {
@@ -815,8 +1170,38 @@ function QuestBackApp() {
 
   // Meme react toggle
   const handleReactMeme = async (meme: MemePostDoc, reaction: MemeReactionType) => {
-    if (!activeRoomId || !uid) return;
+    if (!activeRoomId || !effectiveUid) return;
     const prev = myMemeReacts[meme.id];
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      let delta = 0;
+      if (prev === reaction) delta = -1;
+      else if (!prev) delta = 1;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        memes: bundle.memes.map((m) =>
+          m.id === meme.id ? { ...m, reactCount: Math.max(0, m.reactCount + delta) } : m
+        ),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      if (prev === reaction) {
+        setMyMemeReacts((p) => {
+          const next = { ...p };
+          delete next[meme.id];
+          return next;
+        });
+      } else {
+        setMyMemeReacts((p) => ({ ...p, [meme.id]: reaction }));
+        if (!prev) {
+          playSound('upvote', muted);
+          await awardProgress(XP_REWARDS.REACT_MEME, { votesGiven: 1 });
+        }
+      }
+      return;
+    }
+    if (!uid) return;
     const memeRef = doc(db, 'rooms', activeRoomId, 'memes', meme.id);
     const reactRef = doc(db, 'rooms', activeRoomId, 'memes', meme.id, 'reacts', uid);
     try {
@@ -851,6 +1236,19 @@ function QuestBackApp() {
 
   const handleDeleteMeme = async (meme: MemePostDoc) => {
     if (!activeRoomId) return;
+    if (isDemo) {
+      const bundle = demoRoomsRef.current[activeRoomId];
+      if (!bundle) return;
+      const nextBundle: DemoRoomBundle = {
+        ...bundle,
+        room: { ...bundle.room, memeCount: Math.max(0, bundle.room.memeCount - 1), updatedAt: Timestamp.now() },
+        memes: bundle.memes.filter((m) => m.id !== meme.id),
+      };
+      demoRoomsRef.current[activeRoomId] = nextBundle;
+      applyDemoBundle(nextBundle);
+      pushNotice('Meme dihapus', 'info');
+      return;
+    }
     try {
       const batch = writeBatch(db);
       batch.delete(doc(db, 'rooms', activeRoomId, 'memes', meme.id));
@@ -870,18 +1268,20 @@ function QuestBackApp() {
       <TopBar
         view={view}
         onNavigate={setView}
-        isSignedIn={Boolean(user)}
-        onAuthAction={user ? handleSignOut : handleSignIn}
+        isSignedIn={isAuthenticated}
+        isDemo={isDemo}
+        onAuthAction={isAuthenticated ? handleSignOut : handleSignIn}
         hasActiveRoom={Boolean(activeRoom)}
       />
 
       <main className="flex-1">
         {view === 'home' && (
           <LandingView
-            isSignedIn={Boolean(user)}
+            isSignedIn={isAuthenticated}
             player={player}
             joinedRooms={joinedRooms}
             onSignIn={handleSignIn}
+            onStartDemo={handleStartDemo}
             onCreateRoom={handleCreateRoom}
             onJoinRoom={handleJoinRoom}
             onOpenMemeStudio={() => setView('meme')}
@@ -892,7 +1292,8 @@ function QuestBackApp() {
 
         {view === 'room' && (
           <RetroRoomView
-            isSignedIn={Boolean(user)}
+            isSignedIn={isAuthenticated}
+            isDemo={isDemo}
             player={player}
             room={activeRoom}
             members={members}
@@ -901,6 +1302,7 @@ function QuestBackApp() {
             muted={muted}
             onNotify={(title, tone, subtitle) => pushNotice(title, tone, subtitle)}
             onSignIn={handleSignIn}
+            onStartDemo={handleStartDemo}
             onJoinByCode={handleJoinRoom}
             onGoHome={() => setView('home')}
             onGoMemeStudio={() => setView('meme')}
@@ -919,11 +1321,11 @@ function QuestBackApp() {
 
         {view === 'meme' && (
           <MemeStudioView
-            isSignedIn={Boolean(user)}
+            isSignedIn={isAuthenticated}
             activeRoom={activeRoom}
             memes={memes}
             myReacts={myMemeReacts}
-            currentUid={uid}
+            currentUid={effectiveUid}
             onSignIn={handleSignIn}
             onShareMeme={handleShareMeme}
             onReactMeme={handleReactMeme}
@@ -935,10 +1337,11 @@ function QuestBackApp() {
 
         {view === 'profile' && (
           <ProfileView
-            isSignedIn={Boolean(user)}
+            isSignedIn={isAuthenticated}
             player={player}
             joinedRooms={joinedRooms}
             onSignIn={handleSignIn}
+            onStartDemo={handleStartDemo}
             onSaveProfile={handleSaveProfile}
             onOpenRoom={handleJoinRoom}
             busy={busy}

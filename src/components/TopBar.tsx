@@ -4,11 +4,12 @@ interface TopBarProps {
   view: AppView;
   onNavigate: (view: AppView) => void;
   isSignedIn: boolean;
+  isDemo?: boolean;
   onAuthAction: () => void;
   hasActiveRoom: boolean;
 }
 
-export function TopBar({ view, onNavigate, isSignedIn, onAuthAction, hasActiveRoom }: TopBarProps) {
+export function TopBar({ view, onNavigate, isSignedIn, isDemo, onAuthAction, hasActiveRoom }: TopBarProps) {
   const navItems: { key: AppView; label: string }[] = [
     { key: 'home', label: 'Beranda' },
     { key: 'room', label: hasActiveRoom ? 'Papan Retro' : 'Ruang Retro' },
@@ -54,7 +55,7 @@ export function TopBar({ view, onNavigate, isSignedIn, onAuthAction, hasActiveRo
             onClick={onAuthAction}
             className="px-4 py-2 text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
-            {isSignedIn ? 'Keluar' : 'Masuk'}
+            {isDemo ? 'Keluar Demo' : isSignedIn ? 'Keluar' : 'Masuk'}
           </button>
         </div>
       </div>
