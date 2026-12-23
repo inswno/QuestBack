@@ -162,6 +162,14 @@ export const CATEGORY_META: Record<
     dotColor: '#f59e0b',
     desc: 'Catatan terbuka antara tim akuntansi, operasional, klien, atau auditor',
   },
+  pemanasan: {
+    label: 'Pemanasan',
+    short: 'Pemanasan',
+    colorClass: 'text-violet-300',
+    borderClass: 'border-violet-500/40 bg-violet-500/12',
+    dotColor: '#a78bfa',
+    desc: 'Jawaban santai pertanyaan pemanasan / ice breaking sebelum sesi inti',
+  },
 };
 
 export const DIRECTION_META: Record<FeedbackDirection, { label: string; short: string }> = {
@@ -474,6 +482,10 @@ export const QUICK_FEEDBACK_STARTERS: Record<FeedbackCategory, string[]> = {
   lintas_tim: [
     'Untuk tim operasional/partner: mohon cantumkan nomor PO atau deskripsi singkat di setiap pengajuan.',
     'Untuk tim keuangan: update status pencairan reimburse secara berkala agar tim lain mudah memantau.',
+  ],
+  pemanasan: [
+    'Kalau Excel bisa bicara: "Tolong jangan tutup tanpa save, apalagi pas VLOOKUP sudah rapi!"',
+    'Minuman penyelamat closing: es kopi susu gula aren + air putih biar tetap fokus.',
   ],
 };
 

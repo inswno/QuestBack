@@ -253,7 +253,7 @@ export function GuideBookView({ onStartPlaying, onOpenMemeStudio }: GuideBookVie
         {/* Kategori & Arah Feedback + Mood */}
         <div className="grid lg:grid-cols-12 gap-4">
           <div className="lg:col-span-7 guide-card p-5 rounded-xl bg-[#182230] border border-[#2a3a50] space-y-3">
-            <h3 className="text-base font-bold text-white">4 Kategori & Arah Kartu Feedback</h3>
+            <h3 className="text-base font-bold text-white">5 Kategori & Arah Kartu Feedback</h3>
             <div className="grid sm:grid-cols-2 gap-3">
               {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key) => {
                 const cat = CATEGORY_META[key];

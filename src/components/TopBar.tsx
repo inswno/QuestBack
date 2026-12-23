@@ -60,7 +60,7 @@ export function TopBar({ view, onNavigate, isSignedIn, onAuthAction, hasActiveRo
       </div>
 
       {/* Compact mobile tab strip */}
-      <nav className="md:hidden flex items-center justify-around border-t border-[#2a3a50]/60 px-2" aria-label="Navigasi seluler">
+      <nav className="md:hidden flex items-center justify-start sm:justify-around gap-1 overflow-x-auto no-scrollbar border-t border-[#2a3a50]/60 px-2" aria-label="Navigasi seluler">
         {navItems.map((item) => {
           const active = view === item.key;
           return (
@@ -68,8 +68,8 @@ export function TopBar({ view, onNavigate, isSignedIn, onAuthAction, hasActiveRo
               key={item.key}
               type="button"
               onClick={() => onNavigate(item.key)}
-              className={`py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-                active ? 'text-amber-400 border-amber-400' : 'text-slate-400 border-transparent'
+              className={`py-2.5 px-3 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                active ? 'text-amber-400 border-amber-400' : 'text-slate-400 border-transparent hover:text-slate-200'
               }`}
             >
               {item.label}

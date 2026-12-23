@@ -284,7 +284,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["keluh_kesah", "luar_biasa", "ide_baru", "lintas_tim"]
+          "enum": ["keluh_kesah", "luar_biasa", "ide_baru", "lintas_tim", "pemanasan"]
         },
         "direction": {
           "type": "string",

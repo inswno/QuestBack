@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -113,6 +113,9 @@ export function RetroRoomView({
 
   // Ice breaking prompt state
   const [promptIdx, setPromptIdx] = useState(0);
+  const [composerHighlight, setComposerHighlight] = useState(false);
+  const composerRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Composer state
   const [isAnonymous, setIsAnonymous] = useState(true);
@@ -238,7 +241,30 @@ export function RetroRoomView({
         ? `Duo · ${members.length}/2 orang`
         : `1 Moderator · ${participantCount}/9 anggota`;
 
+  const activePromptNumber = (promptIdx % ICE_BREAKING_PROMPTS.length) + 1;
   const activePrompt = ICE_BREAKING_PROMPTS[promptIdx % ICE_BREAKING_PROMPTS.length];
+
+  const handleAnswerWarmup = () => {
+    const prefix = `Pemanasan #${activePromptNumber}: ${activePrompt}\nJawaban: `.slice(0, 480);
+    setCategory('pemanasan');
+    setMessage(prefix);
+    setComposerHighlight(true);
+    window.setTimeout(() => setComposerHighlight(false), 1800);
+    composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => {
+      const el = textareaRef.current;
+      if (el) {
+        el.focus({ preventScroll: true });
+        const len = el.value.length;
+        el.setSelectionRange(len, len);
+      }
+    }, 280);
+    onNotify(
+      `Kategori Pemanasan dipilih`,
+      'info',
+      `Tulis jawaban untuk pertanyaan #${activePromptNumber} lalu tekan Kirim.`
+    );
+  };
 
   const handleCopyCode = () => {
     navigator.clipboard?.writeText(room.id).catch(() => {});
@@ -308,6 +334,9 @@ export function RetroRoomView({
     });
     setMessage('');
     setAnonPreview(generateAnonAlias());
+    if (filterCat !== 'all' && filterCat !== category) {
+      setFilterCat(category);
+    }
   };
 
   const openResolver = (card: FeedbackCardDoc) => {
@@ -413,7 +442,7 @@ export function RetroRoomView({
 
         {/* Interactive Phase Stepper + Host Prev/Next */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full -mx-1 px-1">
             {PHASES.map((ph, idx) => {
               const active = ph.key === room.phase;
               const past = ph.step < currentPhaseObj.step;
@@ -440,12 +469,12 @@ export function RetroRoomView({
           </div>
 
           {isHost && (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
               {prevPhaseObj && (
                 <button
                   type="button"
                   onClick={() => onAdvancePhase(prevPhaseObj.key)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                  className="px-3 py-2 sm:py-1.5 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   Kembali
@@ -455,7 +484,7 @@ export function RetroRoomView({
                 <button
                   type="button"
                   onClick={() => onAdvancePhase(nextPhaseObj.key)}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold hover:bg-emerald-400 flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                  className="px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold hover:bg-emerald-400 flex items-center gap-1 whitespace-nowrap cursor-pointer ml-auto sm:ml-0"
                 >
                   Lanjut: {nextPhaseObj.label}
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -477,15 +506,15 @@ export function RetroRoomView({
           </div>
 
           {/* Mood Check-in */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <span className="text-xs text-slate-400 whitespace-nowrap">Mood kamu:</span>
-            <div className="flex items-center gap-1 flex-wrap">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5">
               {MOOD_OPTIONS.map((m) => (
                 <button
                   key={m.value}
                   type="button"
                   onClick={() => onUpdateMood(m.value)}
-                  className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 sm:px-2 sm:py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     currentMember?.mood === m.value
                       ? 'bg-emerald-500 text-slate-950 font-semibold'
                       : 'bg-[#0f1722] text-slate-400 hover:text-white border border-[#2a3a50]'
@@ -500,7 +529,7 @@ export function RetroRoomView({
       </section>
 
       {/* Party Roster Strip */}
-      <section className="flex items-center gap-3 overflow-x-auto pb-1">
+      <section className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
         {members.map((member) => {
           const isMod = member.uid === room.hostUid;
           const canTransferMod = isHost && !isMod && room.mode !== 'solo';
@@ -549,27 +578,24 @@ export function RetroRoomView({
 
       {/* ICE BREAKING INTERACTIVE PROMPT CARD */}
       {room.phase === 'ICE_BREAKING' && (
-        <section className="p-5 sm:p-6 rounded-2xl bg-[#182230] border border-sky-500/35 flex flex-wrap items-center justify-between gap-4">
+        <section className="p-4 sm:p-6 rounded-2xl bg-[#182230] border border-sky-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <p className="text-xs font-medium text-sky-300">Pertanyaan Pemanasan · #{(promptIdx % ICE_BREAKING_PROMPTS.length) + 1}</p>
-            <p className="text-lg sm:text-xl font-display font-bold text-white leading-snug">{activePrompt}</p>
+            <p className="text-xs font-medium text-sky-300">Pertanyaan Pemanasan · #{activePromptNumber}</p>
+            <p className="text-base sm:text-xl font-display font-bold text-white leading-snug text-left">{activePrompt}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setPromptIdx((i) => (i + 1) % ICE_BREAKING_PROMPTS.length)}
-              className="px-3.5 py-2 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-amber-300 hover:border-amber-400 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-amber-300 hover:border-amber-400 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Shuffle className="w-3.5 h-3.5" />
               Acak Pertanyaan
             </button>
             <button
               type="button"
-              onClick={() => {
-                setCategory('luar_biasa');
-                setMessage(`Jawaban ice breaking: "${activePrompt}" -> `);
-              }}
-              className="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-semibold hover:bg-sky-400 whitespace-nowrap cursor-pointer"
+              onClick={handleAnswerWarmup}
+              className="px-3.5 py-2.5 sm:py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-semibold hover:bg-sky-400 flex items-center justify-center whitespace-nowrap cursor-pointer"
             >
               Jawab di Papan
             </button>
@@ -652,8 +678,13 @@ export function RetroRoomView({
       <div className="grid lg:grid-cols-12 gap-7 items-start">
         {/* Feedback Composer */}
         <form
+          ref={composerRef}
           onSubmit={handlePost}
-          className="lg:col-span-4 p-5 rounded-2xl bg-[#182230] border border-[#2a3a50] space-y-4 lg:sticky lg:top-20"
+          className={`lg:col-span-4 p-4 sm:p-5 rounded-2xl bg-[#182230] border space-y-4 lg:sticky lg:top-20 scroll-mt-24 transition-shadow ${
+            composerHighlight
+              ? 'border-violet-400 ring-2 ring-violet-400/50 shadow-lg shadow-violet-500/15'
+              : 'border-[#2a3a50]'
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-white">Kirim Kartu Feedback</h2>
@@ -699,24 +730,37 @@ export function RetroRoomView({
           <div className="space-y-1.5">
             <span className="block text-xs font-medium text-slate-300">Kategori</span>
             <div className="grid grid-cols-2 gap-2">
-              {(Object.keys(CATEGORY_META) as FeedbackCategory[]).map((cat) => {
-                const meta = CATEGORY_META[cat];
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`py-2 px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? `${meta.borderClass} ${meta.colorClass}`
-                        : 'bg-[#0f1722] border-[#2a3a50] text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {meta.short}
-                  </button>
-                );
-              })}
+              {(Object.keys(CATEGORY_META) as FeedbackCategory[])
+                .filter((cat) => cat !== 'pemanasan')
+                .map((cat) => {
+                  const meta = CATEGORY_META[cat];
+                  const active = category === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`py-2.5 sm:py-2 px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? `${meta.borderClass} ${meta.colorClass}`
+                          : 'bg-[#0f1722] border-[#2a3a50] text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {meta.short}
+                    </button>
+                  );
+                })}
+              <button
+                type="button"
+                onClick={() => setCategory('pemanasan')}
+                className={`col-span-2 py-2.5 sm:py-2 px-3 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  category === 'pemanasan'
+                    ? `${CATEGORY_META.pemanasan.borderClass} ${CATEGORY_META.pemanasan.colorClass}`
+                    : 'bg-[#0f1722] border-[#2a3a50] text-slate-400 hover:text-white'
+                }`}
+              >
+                {CATEGORY_META.pemanasan.label} (Ice Breaking)
+              </button>
             </div>
           </div>
 
@@ -744,6 +788,7 @@ export function RetroRoomView({
               <span className="font-mono text-slate-500 tabular-nums">{message.length}/500</span>
             </div>
             <textarea
+              ref={textareaRef}
               id="feedback-message"
               required
               minLength={4}
@@ -774,22 +819,22 @@ export function RetroRoomView({
           <button
             type="submit"
             disabled={busy || message.trim().length < 4}
-            className="w-full py-2.5 px-4 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-3 sm:py-2.5 px-4 rounded-lg bg-amber-500 text-slate-950 font-semibold text-sm hover:bg-amber-400 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
-            Kirim ke Papan Retro
+            {category === 'pemanasan' ? 'Kirim Jawaban Pemanasan' : 'Kirim ke Papan Retro'}
           </button>
         </form>
 
         {/* Feedback Board */}
         <div className="lg:col-span-8 space-y-4">
           {/* Interactive Filter Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#182230] border border-[#2a3a50] overflow-x-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#182230] border border-[#2a3a50] overflow-x-auto no-scrollbar max-w-full">
               <button
                 type="button"
                 onClick={() => setFilterCat('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                   filterCat === 'all' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -800,7 +845,7 @@ export function RetroRoomView({
                   key={cat}
                   type="button"
                   onClick={() => setFilterCat(cat)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     filterCat === cat ? 'bg-[#0f1722] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -809,12 +854,12 @@ export function RetroRoomView({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <select
                 aria-label="Filter arah tim"
                 value={filterDir}
                 onChange={(e) => setFilterDir(e.target.value as 'all' | FeedbackDirection)}
-                className="px-3 py-1.5 rounded-lg bg-[#182230] border border-[#2a3a50] text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                className="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg bg-[#182230] border border-[#2a3a50] text-xs text-slate-200 focus:outline-none focus:border-amber-400"
               >
                 <option value="all">Semua Arah</option>
                 {(Object.keys(DIRECTION_META) as FeedbackDirection[]).map((dir) => (
@@ -826,7 +871,7 @@ export function RetroRoomView({
               <button
                 type="button"
                 onClick={() => setSortBy((s) => (s === 'popular' ? 'newest' : 'popular'))}
-                className="px-3 py-1.5 rounded-lg bg-[#182230] border border-[#2a3a50] text-xs text-slate-200 hover:border-slate-500 whitespace-nowrap cursor-pointer"
+                className="px-3 py-2 sm:py-1.5 rounded-lg bg-[#182230] border border-[#2a3a50] text-xs text-slate-200 hover:border-slate-500 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Urut: {sortBy === 'popular' ? 'Terpopuler' : 'Terbaru'}
               </button>
@@ -834,13 +879,17 @@ export function RetroRoomView({
           </div>
 
           {filteredCards.length === 0 ? (
-            <div className="p-12 rounded-2xl bg-[#182230] border border-[#2a3a50] text-center space-y-2">
+            <div className="p-8 sm:p-12 rounded-2xl bg-[#182230] border border-[#2a3a50] text-center space-y-2">
               <Flame className="w-8 h-8 text-slate-500 mx-auto" />
-              <p className="text-sm font-semibold text-white">Papan masih tenang</p>
-              <p className="text-xs text-slate-400">
-                {room.mode === 'solo'
-                  ? 'Catat evaluasi tutup buku, jurnal, atau ide perbaikan kerjamu di sebelah kiri.'
-                  : 'Mulai tulis kendala closing, apresiasi, atau saran lintas divisi dari panel di sebelah kiri.'}
+              <p className="text-sm font-semibold text-white text-center">
+                {filterCat === 'pemanasan' ? 'Belum ada jawaban pemanasan' : 'Papan masih tenang'}
+              </p>
+              <p className="text-xs text-slate-400 text-center">
+                {filterCat === 'pemanasan'
+                  ? 'Klik tombol "Jawab di Papan" pada kartu Pertanyaan Pemanasan atau pilih kategori Pemanasan.'
+                  : room.mode === 'solo'
+                    ? 'Catat evaluasi tutup buku, jurnal, atau ide perbaikan kerjamu di panel formulir.'
+                    : 'Mulai tulis kendala closing, apresiasi, jawaban pemanasan, atau saran lintas divisi dari panel formulir.'}
               </p>
             </div>
           ) : (
@@ -1040,7 +1089,7 @@ export function RetroRoomView({
                           <button
                             type="button"
                             onClick={() => openResolver(card)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-emerald-300 hover:border-emerald-400 transition-colors whitespace-nowrap cursor-pointer"
+                            className="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#0f1722] border border-[#2a3a50] text-xs font-medium text-emerald-300 hover:border-emerald-400 transition-colors whitespace-nowrap cursor-pointer"
                           >
                             {isResolved ? 'Edit Plan' : 'Solusi'}
                           </button>
@@ -1048,7 +1097,7 @@ export function RetroRoomView({
                         <button
                           type="button"
                           onClick={() => onToggleVote(card)}
-                          className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+                          className={`px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
                             voted
                               ? 'bg-amber-500 text-slate-950 border-amber-400 font-semibold'
                               : 'bg-[#0f1722] border-[#2a3a50] text-slate-300 hover:border-amber-400'

@@ -53,7 +53,7 @@ service cloud.firestore {
     }
 
     function isValidCategory(val) {
-      return val is string && val in ['keluh_kesah', 'luar_biasa', 'ide_baru', 'lintas_tim'];
+      return val is string && val in ['keluh_kesah', 'luar_biasa', 'ide_baru', 'lintas_tim', 'pemanasan'];
     }
 
     function isValidDirection(val) {
